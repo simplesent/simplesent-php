@@ -9,7 +9,7 @@ class Emails
     }
 
     /**
-     * Keys: from, to, subject, html and/or text, cc, bcc, reply_to, headers, tags [['name','value']],
+     * Keys: from, to, subject, html and/or text (or `template` => ['id' => ..., 'variables' => [...]] instead of both), cc, bcc, reply_to, headers, tags [['name','value']],
      * attachments [['filename', 'content' (the file's bytes), 'content_type', 'content_id']].
      * Returns ['id' => ...]. Pass your own $idempotencyKey to make retries from your side safe too.
      */

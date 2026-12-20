@@ -15,6 +15,7 @@ class SimpleSent
     public readonly Domains $domains;
     public readonly Suppressions $suppressions;
     public readonly Webhooks $webhooks;
+    public readonly Templates $templates;
 
     private const MAX_WAIT_SECONDS = 60;
 
@@ -41,6 +42,7 @@ class SimpleSent
         $this->domains = new Domains($this);
         $this->suppressions = new Suppressions($this);
         $this->webhooks = new Webhooks($this);
+        $this->templates = new Templates($this);
     }
 
     public static function client(string $apiKey, array $options = []): self

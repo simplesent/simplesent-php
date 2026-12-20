@@ -83,4 +83,30 @@ class ClientTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $client->emails->get('..');
     }
+
+    public function test_templates_use_the_templates_routes_and_encode_aliases(): void
+    {
+        $calls = [];
+        $client = $this->client(array_fill(0, 6, [200, [], '{}']), $calls);
+        $client->templates->create(['name' => 'Welcome', 'html' => '<p>{{{NAME}}}</p>']);
+        $client->templates->get('welcome');
+        $client->templates->update('welcome', ['subject' => null]);
+        $client->templates->publish('welcome');
+        $client->templates->duplicate('welcome');
+        $client->templates->list();
+
+        $this->assertSame(
+            ['POST /templates', 'GET /templates/welcome', 'PATCH /templates/welcome', 'POST /templates/welcome/publish', 'POST /templates/welcome/duplicate', 'GET /templates'],
+            array_map(fn ($c) => $c['method'].' '.substr($c['url'], strlen('https://api.simplesent.com/v1')), $calls),
+        );
+        $this->assertSame(['subject' => null], json_decode($calls[2]['body'], true));
+    }
+
+    public function test_a_send_can_use_a_template(): void
+    {
+        $calls = [];
+        $client = $this->client([[200, [], '{"id":"em_1"}']], $calls);
+        $client->emails->send(['from' => 'a@b.com', 'to' => 'c@d.com', 'template' => ['id' => 'welcome', 'variables' => ['NAME' => 'Ada']]]);
+        $this->assertSame(['id' => 'welcome', 'variables' => ['NAME' => 'Ada']], json_decode($calls[0]['body'], true)['template']);
+    }
 }

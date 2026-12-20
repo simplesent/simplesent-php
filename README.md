@@ -28,6 +28,15 @@ Attachment `content` is the file's bytes. The SDK base64-encodes it for you.
 Errors throw `SimpleSent\SimpleSentException` with `errorCode` (e.g. `domain_not_verified`, `network_error`), `status` and `requestId`.
 Sends are retried on network errors, `429` and `5xx`. To make your own retries safe too, pass a key: `send($email, 'order-1042')`.
 
+## Send a template
+
+```php
+$client->templates->create(['name' => 'Welcome', 'alias' => 'welcome', 'html' => '<p>Hi {{{NAME}}}</p>',
+    'variables' => [['key' => 'NAME', 'type' => 'string', 'fallback_value' => 'there']]]);
+$client->templates->publish('welcome'); // a new template is a draft
+$client->emails->send(['to' => 'ada@example.com', 'template' => ['id' => 'welcome', 'variables' => ['NAME' => 'Ada']]]);
+```
+
 ## Receive a webhook
 
 Pass the raw request body, before any JSON parsing.
